@@ -1,5 +1,5 @@
 [package]
-name = "vector"
+name = "img2svg"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,7 +8,7 @@ description = "Biblioteca open-source e multiplataforma para vetorização de im
 readme = "../../README.md"
 
 [lib]
-name = "vector"
+name = "img2svg"
 path = "src/lib.rs"
 
 [features]

@@ -1,5 +1,5 @@
 [package]
-name = "vector-cli"
+name = "img2svg-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,11 +8,11 @@ description = "CLI do Vector: converte imagens raster em SVG a partir do termina
 readme = "../../README.md"
 
 [[bin]]
-name = "vector"
+name = "img2svg"
 path = "src/main.rs"
 
 [dependencies]
-vector = { path = "../vector" }
+img2svg = { path = "../img2svg" }
 clap = { version = "4", features = ["derive", "wrap_help"] }
 
 [lints]

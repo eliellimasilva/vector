@@ -20,13 +20,13 @@ O projeto é um **workspace Rust** com dois crates separados de propósito:
 ```text
 crates/
 ├── vector/       Biblioteca: API pública de vetorização, reutilizável por qualquer projeto
-└── vector-cli/   Binário `vector`: apenas a interface de linha de comando
+└── img2svg-cli/   Binário `vector`: apenas a interface de linha de comando
 ```
 
 | Crate | Papel | Quem depende dele |
 |---|---|---|
 | `vector` | Biblioteca (sem CLI, sem leitura de terminal/ambiente) | Outros projetos, apps desktop/web, serviços, ferramentas |
-| `vector-cli` | Binário `vector` — traduz argumentos → opções → biblioteca → arquivo/stdout | Usuários de terminal |
+| `img2svg-cli` | Binário `vector` — traduz argumentos → opções → biblioteca → arquivo/stdout | Usuários de terminal |
 
 A separação é a decisão central do projeto: **a biblioteca não sabe que o
 CLI existe**. O CLI é um consumidor dela, como qualquer outro projeto pode
@@ -65,12 +65,12 @@ A decodificação de arquivos vem da feature `raster`, ligada por padrão
 
 ```bash
 # entrada.png -> entrada.svg
-cargo run -p vector-cli -- entrada.png
+cargo run -p img2svg-cli -- entrada.png
 
 # Opções úteis
-vector -p smooth -c 16 -o saida.svg foto.png
-vector --stdout logo.png > logo.svg
-vector -v scan.png
+img2svg -p smooth -c 16 -o saida.svg foto.png
+img2svg --stdout logo.png > logo.svg
+img2svg -v scan.png
 ```
 
 O resultado é determinístico: a mesma entrada com as mesmas opções gera
@@ -91,10 +91,10 @@ roteiro de implementação até a v1.0.0 estão em
 
 ```text
 .
-├── Cargo.toml            Workspace (membros: vector + vector-cli)
+├── Cargo.toml            Workspace (membros: vector + img2svg-cli)
 ├── crates/
 │   ├── vector/           Biblioteca pública
-│   └── vector-cli/       Binário `vector`
+│   └── img2svg-cli/       Binário `vector`
 ├── docs/
 │   ├── CLI.md            Especificação do CLI
 │   └── ARCHITECTURE.md   Pipeline e roteiro até a v1.0.0

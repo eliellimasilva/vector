@@ -6,7 +6,7 @@
 //! qualidade:
 //!
 //! ```text
-//! UPDATE_GOLDEN=1 cargo test -p vector --test golden
+//! UPDATE_GOLDEN=1 cargo test -p img2svg --test golden
 //! ```
 //!
 //! As imagens são construídas em código (sem arquivos binários no
@@ -14,7 +14,7 @@
 
 use std::path::PathBuf;
 
-use vector::{trace_pixels, RasterImage, VectorizeOptions};
+use img2svg::{trace_pixels, RasterImage, VectorizeOptions};
 
 fn image(width: u32, height: u32, mut pixel: impl FnMut(u32, u32) -> [u8; 4]) -> RasterImage {
     let mut pixels = Vec::with_capacity(width as usize * height as usize);
@@ -68,7 +68,7 @@ fn check_golden(name: &str, image: &RasterImage, options: &VectorizeOptions) {
 
     let expected = std::fs::read_to_string(&path).unwrap_or_else(|error| {
         panic!(
-            "golden `{name}` indisponível ({error}); rode `UPDATE_GOLDEN=1 cargo test -p vector --test golden`"
+            "golden `{name}` indisponível ({error}); rode `UPDATE_GOLDEN=1 cargo test -p img2svg --test golden`"
         )
     });
     assert_eq!(

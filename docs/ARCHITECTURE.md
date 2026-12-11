@@ -82,12 +82,12 @@ refém de crate abandonado.
 
 ## 2. Arquitetura proposta do `vector`
 
-Mesmos dois crates de hoje (`vector` lib + `vector-cli`), com a lib
+Mesmos dois crates de hoje (`vector` lib + `img2svg-cli`), com a lib
 organizada internamente em estágios espelhando o VTracer, mas com IR e API
 nossas:
 
 ```text
-crates/vector/src/
+crates/img2svg/src/
 ├── lib.rs        API pública: trace / trace_pixels / parse_svg, Error
 ├── options.rs    VectorizeOptions, VectorizePreset (resolução de preset)
 ├── raster.rs     RasterImage próprio (pixels RGBA8) + decode (feature "raster";

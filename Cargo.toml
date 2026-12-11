@@ -1,8 +1,8 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/vector",
-    "crates/vector-cli",
+    "crates/img2svg",
+    "crates/img2svg-cli",
 ]
 
 [workspace.package]
