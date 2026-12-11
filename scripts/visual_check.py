@@ -15,7 +15,7 @@ from PIL import Image
 import cairosvg
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GOLDEN = os.path.join(ROOT, "crates", "vector", "tests", "golden")
+GOLDEN = os.path.join(ROOT, "crates", "mysvg", "tests", "golden")
 
 
 def make_circle(size, radius, color):
