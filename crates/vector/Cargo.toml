@@ -1,0 +1,33 @@
+[package]
+name = "vector"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Biblioteca open-source e multiplataforma para vetorização de imagens raster em SVG"
+readme = "../../README.md"
+
+[lib]
+name = "vector"
+path = "src/lib.rs"
+
+[features]
+default = ["raster"]
+# Decodificação de imagens raster (PNG/JPEG/WebP/BMP). Consumidores que já
+# decodificaram a imagem podem desligar com `default-features = false`.
+raster = ["dep:image"]
+
+[dependencies]
+image = { version = "0.25", default-features = false, features = [
+    "png",
+    "jpeg",
+    "webp",
+    "bmp",
+], optional = true }
+
+[lints]
+workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
