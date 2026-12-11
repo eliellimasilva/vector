@@ -207,21 +207,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "img2svg"
-version = "1.0.0"
-dependencies = [
- "image",
-]
-
-[[package]]
-name = "img2svg-cli"
-version = "1.0.0"
-dependencies = [
- "clap",
- "img2svg",
-]
-
-[[package]]
 name = "is_terminal_polyfill"
 version = "1.70.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -267,6 +252,21 @@ checksum = "c43bc72de2af4ccf9054523f29f90a5d5358c7fa55b10cbed92de2208ba71191"
 dependencies = [
  "num-traits",
  "pxfm",
+]
+
+[[package]]
+name = "mysvg"
+version = "1.0.0"
+dependencies = [
+ "image",
+]
+
+[[package]]
+name = "mysvg-cli"
+version = "1.0.0"
+dependencies = [
+ "clap",
+ "mysvg",
 ]
 
 [[package]]

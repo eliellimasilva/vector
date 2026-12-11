@@ -9,7 +9,7 @@ vetorização vive no CLI.
 ## Sinopse
 
 ```text
-img2svg [OPÇÕES] <INPUT>
+mysvg [OPÇÕES] <INPUT>
 ```
 
 ## Argumentos
@@ -45,16 +45,16 @@ preset (ex.: `--preset smooth --colors 8 --tolerance 0.5`).
 
 ```bash
 # Conversão simples: logo.png -> logo.svg
-img2svg logo.png
+mysvg logo.png
 
 # Saída em caminho específico, com preset e limite de cores
-img2svg -p smooth -c 16 -o saida.svg foto.png
+mysvg -p smooth -c 16 -o saida.svg foto.png
 
 # Para um pipeline (stdout limpo, sem mensagens em stdout)
-img2svg --stdout logo.png > logo.svg
+mysvg --stdout logo.png > logo.svg
 
 # Ver as opções resolvidas
-img2svg -v --alpha-threshold 0.3 scan.png
+mysvg -v --alpha-threshold 0.3 scan.png
 ```
 
 ## Saída e códigos de saída

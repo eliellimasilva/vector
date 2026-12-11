@@ -1,11 +1,11 @@
 //! Testes ponta a ponta: geram imagens raster reais, passam por
-//! [`img2svg::trace`] e inspecionam o SVG resultante.
+//! [`mysvg::trace`] e inspecionam o SVG resultante.
 
 #![cfg(feature = "raster")]
 
 use std::path::PathBuf;
 
-use img2svg::{trace, VectorizeOptions, VectorizePreset};
+use mysvg::{trace, VectorizeOptions, VectorizePreset};
 
 fn temp_png(name: &str) -> PathBuf {
     let path = std::env::temp_dir().join(format!("vector-e2e-{}-{}.png", std::process::id(), name));
@@ -76,5 +76,5 @@ fn missing_file_is_an_io_error() {
         &VectorizeOptions::default(),
     )
     .expect_err("arquivo ausente deve falhar");
-    assert!(matches!(error, img2svg::Error::Io { .. }));
+    assert!(matches!(error, mysvg::Error::Io { .. }));
 }

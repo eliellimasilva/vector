@@ -14,7 +14,7 @@
 
 use std::path::PathBuf;
 
-use img2svg::{trace_pixels, RasterImage, VectorizeOptions};
+use mysvg::{trace_pixels, RasterImage, VectorizeOptions};
 
 fn image(width: u32, height: u32, mut pixel: impl FnMut(u32, u32) -> [u8; 4]) -> RasterImage {
     let mut pixels = Vec::with_capacity(width as usize * height as usize);

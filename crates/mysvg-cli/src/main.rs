@@ -1,9 +1,9 @@
 //! Binário `vector` — interface de linha de comando do projeto Vector.
 //!
 //! Este crate é **apenas** a camada de apresentação: ele traduz argumentos
-//! do terminal para [`img2svg::VectorizeOptions`], chama a biblioteca
-//! [`img2svg::trace`] e traduz o resultado ([`img2svg::SvgDocument`] ou
-//! [`img2svg::Error`]) para stdout/arquivo e código de saída. Nenhuma regra
+//! do terminal para [`mysvg::VectorizeOptions`], chama a biblioteca
+//! [`mysvg::trace`] e traduz o resultado ([`mysvg::SvgDocument`] ou
+//! [`mysvg::Error`]) para stdout/arquivo e código de saída. Nenhuma regra
 //! de vetorização vive aqui — quem precisar vetorizar de outro lugar
 //! (desktop, web, serviço) deve depender diretamente do crate `vector`.
 
@@ -16,7 +16,7 @@ use clap::{builder::PossibleValuesParser, Parser, ValueEnum};
 
 /// Converte imagens raster em gráficos vetoriais (SVG).
 #[derive(Debug, Parser)]
-#[command(name = "img2svg", version, about, long_about = None, propagate_version = true)]
+#[command(name = "mysvg", version, about, long_about = None, propagate_version = true)]
 struct Cli {
     /// Imagem raster de entrada (ex.: entrada.png).
     #[arg(value_name = "INPUT")]
@@ -74,7 +74,7 @@ struct Cli {
     quiet: bool,
 }
 
-/// Presets expostos no CLI. Espelha `img2svg::VectorizePreset`.
+/// Presets expostos no CLI. Espelha `mysvg::VectorizePreset`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 enum PresetArg {
     /// Fronteira nítida para logos e ícones.
@@ -96,12 +96,12 @@ impl std::fmt::Display for PresetArg {
     }
 }
 
-impl From<PresetArg> for img2svg::VectorizePreset {
+impl From<PresetArg> for mysvg::VectorizePreset {
     fn from(preset: PresetArg) -> Self {
         match preset {
-            PresetArg::Balanced => img2svg::VectorizePreset::Balanced,
-            PresetArg::Smooth => img2svg::VectorizePreset::Smooth,
-            PresetArg::Detail => img2svg::VectorizePreset::Detail,
+            PresetArg::Balanced => mysvg::VectorizePreset::Balanced,
+            PresetArg::Smooth => mysvg::VectorizePreset::Smooth,
+            PresetArg::Detail => mysvg::VectorizePreset::Detail,
         }
     }
 }
@@ -140,7 +140,7 @@ fn run(cli: &Cli) -> u8 {
         return exit_code::IO_ERROR;
     }
 
-    let mut options = img2svg::VectorizeOptions::with_preset(cli.preset.into());
+    let mut options = mysvg::VectorizeOptions::with_preset(cli.preset.into());
     if let Some(colors) = cli.colors {
         options.colors = Some(colors);
     }
@@ -158,7 +158,7 @@ fn run(cli: &Cli) -> u8 {
 
     if cli.verbose && !cli.quiet {
         eprintln!(
-            "img2svg: preset={} colors={:?} smoothing={} tolerance={} alpha_threshold={} remove_noise={} invert={}",
+            "mysvg: preset={} colors={:?} smoothing={} tolerance={} alpha_threshold={} remove_noise={} invert={}",
             options.preset.as_str(),
             options.colors,
             options.smoothing,
@@ -169,13 +169,13 @@ fn run(cli: &Cli) -> u8 {
         );
     }
 
-    let document = match img2svg::trace(&cli.input, &options) {
+    let document = match mysvg::trace(&cli.input, &options) {
         Ok(document) => document,
-        Err(img2svg::Error::Io { path, source }) => {
+        Err(mysvg::Error::Io { path, source }) => {
             eprintln!("erro: não foi possível ler {}: {source}", path.display());
             return exit_code::IO_ERROR;
         }
-        Err(img2svg::Error::UnsupportedFormat { path, format }) => {
+        Err(mysvg::Error::UnsupportedFormat { path, format }) => {
             match format {
                 Some(format) => {
                     eprintln!("erro: {}: formato não suportado ({format})", path.display())
@@ -184,15 +184,15 @@ fn run(cli: &Cli) -> u8 {
             }
             return exit_code::LIBRARY_ERROR;
         }
-        Err(img2svg::Error::InvalidOptions(message)) => {
+        Err(mysvg::Error::InvalidOptions(message)) => {
             eprintln!("erro: opções inválidas: {message}");
             return exit_code::LIBRARY_ERROR;
         }
-        Err(img2svg::Error::InvalidImage(message)) => {
+        Err(mysvg::Error::InvalidImage(message)) => {
             eprintln!("erro: imagem inválida: {message}");
             return exit_code::LIBRARY_ERROR;
         }
-        Err(img2svg::Error::NotImplemented(what)) => {
+        Err(mysvg::Error::NotImplemented(what)) => {
             eprintln!("erro: funcionalidade ainda não implementada: {what}");
             eprintln!("nota: a fundação 0.1.0 define a API e o CLI; o pipeline de vetorização vem na próxima etapa.");
             return exit_code::LIBRARY_ERROR;
@@ -216,7 +216,7 @@ fn run(cli: &Cli) -> u8 {
 
     info(
         cli.quiet,
-        &format!("img2svg: {} -> {}", cli.input.display(), output.display()),
+        &format!("mysvg: {} -> {}", cli.input.display(), output.display()),
     );
 
     match fs::write(&output, document.as_str()) {

@@ -31,10 +31,10 @@
 //! ## Exemplo (contrato de uso pretendido)
 //!
 //! ```no_run
-//! use img2svg::{trace, VectorizeOptions};
+//! use mysvg::{trace, VectorizeOptions};
 //! use std::path::Path;
 //!
-//! # fn main() -> Result<(), img2svg::Error> {
+//! # fn main() -> Result<(), mysvg::Error> {
 //! let options = VectorizeOptions::default();
 //! let svg = trace(Path::new("entrada.png"), &options)?;
 //! println!("{}", svg.as_str());
@@ -328,9 +328,9 @@ pub fn trace(input: &Path, options: &VectorizeOptions) -> Result<SvgDocument, Er
 /// disco nem depende da feature `raster`.
 ///
 /// ```
-/// use img2svg::{trace_pixels, RasterImage, VectorizeOptions};
+/// use mysvg::{trace_pixels, RasterImage, VectorizeOptions};
 ///
-/// # fn main() -> Result<(), img2svg::Error> {
+/// # fn main() -> Result<(), mysvg::Error> {
 /// let image = RasterImage::from_rgba8(1, 1, &[0, 0, 0, 255])?;
 /// let svg = trace_pixels(&image, &VectorizeOptions::default())?;
 /// assert!(svg.as_str().starts_with("<?xml"));
