@@ -12,7 +12,7 @@ name = "mysvg"
 path = "src/main.rs"
 
 [dependencies]
-mysvg = { path = "../mysvg" }
+mysvg = { version = "1.0.0", path = "../mysvg" }
 clap = { version = "4", features = ["derive", "wrap_help"] }
 
 [lints]
