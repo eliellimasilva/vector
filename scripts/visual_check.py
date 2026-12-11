@@ -60,15 +60,19 @@ def rmse(png_arr, svg_path):
 CASES = [
     ("circle", make_circle(96, 40.0, [220, 40, 40, 255]), 12.0),
     ("donut", make_ring(72, 30.0, 14.0, [30, 60, 220, 255]), 16.0),
+    ("nodejs", None, 8.0),
 ]
 
 ok = True
 for name, img, budget in CASES:
-    svg_path = os.path.join(GOLDEN, name + ".svg")
+    svg_path = os.path.join(GOLDEN, name + ".svg") if name != "nodejs" else os.path.join(ROOT, "docs", name + ".svg")
+    png_path = os.path.join(ROOT, "docs", name + ".png")
     if not os.path.exists(svg_path):
         print(f"{name}: SVG ausente")
         ok = False
         continue
+    if img is None:
+        img = np.asarray(Image.open(png_path).convert("RGBA"))
     r = rmse(img, svg_path)
     size = os.path.getsize(svg_path)
     status = "OK" if r <= budget else "FAIL"
