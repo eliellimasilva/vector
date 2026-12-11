@@ -89,6 +89,12 @@ fn path_data(subpath: &SubPath) -> String {
         match segment {
             Segment::Line(to) => data.line_to(*to),
             Segment::Cubic { c1, c2, to } => data.cubic_to(*c1, *c2, *to),
+            Segment::Arc {
+                r,
+                to,
+                large_arc,
+                sweep,
+            } => data.arc_to(*r, *to, *large_arc, *sweep),
         }
     }
     data.finish()
@@ -135,6 +141,23 @@ impl PathData {
         self.number(c1.y);
         self.number(c2.x);
         self.number(c2.y);
+        self.number(to.x);
+        self.number(to.y);
+        self.x = to.x;
+        self.y = to.y;
+    }
+
+    fn arc_to(&mut self, r: f64, to: Point, large_arc: bool, sweep: bool) {
+        self.buffer.push('A');
+        self.number(r);
+        self.number(r);
+        self.number(0.0);
+        if !self.buffer.ends_with(' ') {
+            self.buffer.push(' ');
+        }
+        self.buffer.push(if large_arc { '1' } else { '0' });
+        self.buffer.push(' ');
+        self.buffer.push(if sweep { '1' } else { '0' });
         self.number(to.x);
         self.number(to.y);
         self.x = to.x;

@@ -73,7 +73,17 @@ impl Point {
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum Segment {
     Line(Point),
-    Cubic { c1: Point, c2: Point, to: Point },
+    Cubic {
+        c1: Point,
+        c2: Point,
+        to: Point,
+    },
+    Arc {
+        r: f64,
+        to: Point,
+        large_arc: bool,
+        sweep: bool,
+    },
 }
 
 impl Segment {
@@ -82,6 +92,7 @@ impl Segment {
         match self {
             Segment::Line(to) => *to,
             Segment::Cubic { to, .. } => *to,
+            Segment::Arc { to, .. } => *to,
         }
     }
 }
@@ -232,7 +243,37 @@ pub(crate) fn fit_closed(ring: &[Point], tolerance: f64, smoothing: f32) -> SubP
             previous.sub(next).normalized()
         };
 
-        let mut fitted = fit_cubic(&run, start_tangent, end_tangent, tolerance * ERROR_FACTOR);
+        let circle = fit_circle(&run);
+        let circular = circle
+            .map(|(cx, cy, r)| circular_residual(&run, cx, cy, r) <= 1.5)
+            .unwrap_or(false);
+
+        let mut fitted = if circular {
+            let (cx, cy, r) = circle.unwrap();
+            let first = run[0];
+            let last = run[run.len() - 1];
+            let first_proj = project_to_circle(first, cx, cy, r);
+            let last_proj = project_to_circle(last, cx, cy, r);
+            let signed_span = signed_angular_span(&run, cx, cy);
+            let large_arc = signed_span.abs() > std::f64::consts::PI;
+            let sweep = signed_span >= 0.0;
+            let mut out = Vec::new();
+            if first_proj != first {
+                out.push(Segment::Line(first_proj));
+            }
+            out.push(Segment::Arc {
+                r,
+                to: last_proj,
+                large_arc,
+                sweep,
+            });
+            if last_proj != last {
+                out.push(Segment::Line(last));
+            }
+            out
+        } else {
+            fit_cubic(&run, start_tangent, end_tangent, tolerance * ERROR_FACTOR)
+        };
         if smoothing < 1.0 {
             let mut cursor = run[0];
             for segment in &mut fitted {
@@ -243,6 +284,7 @@ pub(crate) fn fit_closed(ring: &[Point], tolerance: f64, smoothing: f32) -> SubP
                         *c2 = to.add(c2.sub(*to).scale(smoothing));
                         cursor = *to;
                     }
+                    Segment::Arc { to, .. } => cursor = *to,
                 }
             }
         }
@@ -488,6 +530,120 @@ fn reparameterize(points: &[Point], parameters: &[f64], bezier: &Bezier) -> Vec<
         .collect()
 }
 
+/// Ajuste de círculo por mínimos quadrados (Kåsa). Retorna (cx, cy, r).
+#[allow(clippy::needless_range_loop)]
+fn fit_circle(points: &[Point]) -> Option<(f64, f64, f64)> {
+    if points.len() < 3 {
+        return None;
+    }
+    let mut sxx = 0.0;
+    let mut sxy = 0.0;
+    let mut syy = 0.0;
+    let mut sx = 0.0;
+    let mut sy = 0.0;
+    let mut sxxx = 0.0;
+    let mut sxxy = 0.0;
+    let mut sxyy = 0.0;
+    let mut syyy = 0.0;
+    for p in points {
+        let x = p.x;
+        let y = p.y;
+        let xx = x * x;
+        let yy = y * y;
+        sxx += xx;
+        sxy += x * y;
+        syy += yy;
+        sx += x;
+        sy += y;
+        sxxx += xx * x;
+        sxxy += xx * y;
+        sxyy += x * yy;
+        syyy += yy * y;
+    }
+    let n = points.len() as f64;
+    let mut m = [[sxx, sxy, sx], [sxy, syy, sy], [sx, sy, n]];
+    let mut rhs = [sxxx + sxyy, sxxy + syyy, sxx + syy];
+    for col in 0..3 {
+        let mut piv = col;
+        let mut best = m[col][col].abs();
+        for row in col + 1..3 {
+            if m[row][col].abs() > best {
+                best = m[row][col].abs();
+                piv = row;
+            }
+        }
+        if best < 1e-12 {
+            return None;
+        }
+        if piv != col {
+            m.swap(col, piv);
+            rhs.swap(col, piv);
+        }
+        let pv = m[col][col];
+        for row in col + 1..3 {
+            let factor = m[row][col] / pv;
+            for cidx in col..3 {
+                m[row][cidx] -= factor * m[col][cidx];
+            }
+            rhs[row] -= factor * rhs[col];
+        }
+    }
+    let mut sol = [0.0; 3];
+    for i in (0..3).rev() {
+        let mut s = rhs[i];
+        for j in i + 1..3 {
+            s -= m[i][j] * sol[j];
+        }
+        sol[i] = s / m[i][i];
+    }
+    let cx = sol[0] / 2.0;
+    let cy = sol[1] / 2.0;
+    let r2 = cx * cx + cy * cy + sol[2];
+    if r2 <= 0.0 {
+        return None;
+    }
+    Some((cx, cy, r2.sqrt()))
+}
+
+fn circular_residual(points: &[Point], cx: f64, cy: f64, r: f64) -> f64 {
+    let mut max = 0.0;
+    for p in points {
+        let d = (p.x - cx).hypot(p.y - cy);
+        let err = (d - r).abs();
+        if err > max {
+            max = err;
+        }
+    }
+    max
+}
+
+fn signed_angular_span(points: &[Point], cx: f64, cy: f64) -> f64 {
+    if points.len() < 2 {
+        return 0.0;
+    }
+    let mut total = 0.0;
+    for i in 0..points.len() - 1 {
+        let a = points[i];
+        let b = points[i + 1];
+        let va = (a.x - cx, a.y - cy);
+        let vb = (b.x - cx, b.y - cy);
+        let cross = va.0 * vb.1 - va.1 * vb.0;
+        let dot = va.0 * vb.0 + va.1 * vb.1;
+        total += cross.atan2(dot);
+    }
+    total
+}
+
+fn project_to_circle(p: Point, cx: f64, cy: f64, r: f64) -> Point {
+    let dx = p.x - cx;
+    let dy = p.y - cy;
+    let len = (dx * dx + dy * dy).sqrt();
+    if len <= f64::EPSILON {
+        return p;
+    }
+    Point::new(cx + dx / len * r, cy + dy / len * r)
+}
+
 fn dedupe(ring: &[Point]) -> Vec<Point> {
     let mut points: Vec<Point> = Vec::with_capacity(ring.len());
     for &point in ring {
@@ -612,7 +768,7 @@ mod tests {
         assert!(path
             .segments
             .iter()
-            .any(|segment| matches!(segment, Segment::Cubic { .. })));
+            .any(|segment| matches!(segment, Segment::Cubic { .. } | Segment::Arc { .. })));
     }
 
     #[test]

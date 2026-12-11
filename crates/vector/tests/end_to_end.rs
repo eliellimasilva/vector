@@ -43,7 +43,7 @@ fn circle_png_becomes_compact_svg() {
     assert!(text.contains("fill-rule=\"evenodd\""));
     // Um círculo preenchido: um único subpath fechado.
     assert_eq!(text.matches('M').count(), 1);
-    assert!(text.contains('C'), "curvas cúbicas esperadas");
+    assert!(text.contains('C') || text.contains('A'), "curvas esperadas");
     // Budget de tamanho: o círculo não deve virar um monstro de milhares
     // de nós.
     assert!(

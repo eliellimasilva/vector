@@ -92,6 +92,25 @@ fn simplify(segment: &Segment, from: Point) -> Option<Segment> {
                 Some(Segment::Cubic { c1, c2, to })
             }
         }
+        Segment::Arc {
+            r,
+            to,
+            large_arc,
+            sweep,
+        } => {
+            let to = quantize_point(*to);
+            let r = quantize(*r);
+            if same(to, from) || r <= 0.0 {
+                None
+            } else {
+                Some(Segment::Arc {
+                    r,
+                    to,
+                    large_arc: *large_arc,
+                    sweep: *sweep,
+                })
+            }
+        }
     }
 }
 

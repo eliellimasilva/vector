@@ -150,11 +150,18 @@ fn circle_visual_regression_smooth_and_compact() {
 
     // Um único subpath fechado.
     assert_eq!(text.matches('M').count(), 1);
-    // Curvas cúbicas presentes (não é uma escada de linhas).
+    // Curvas suaves presentes (cúbicas ou arcos), não uma escada de linhas.
     let cubics = text.matches('C').count();
+    let arcs = text.matches('A').count();
     assert!(
-        (8..=40).contains(&cubics),
-        "círculo deveria ter entre 8 e 40 cúbicas, obteve {cubics}"
+        cubics + arcs >= 1,
+        "círculo deveria ter ao menos uma curva suave (cúbica ou arco)"
+    );
+    // Não deve degenerar em muitos segmentos minúsculos.
+    assert!(
+        text.len() < 1000,
+        "SVG do círculo ficou grande demais: {} bytes",
+        text.len()
     );
     // Sem segmentos degenerados: nenhuma coordenada NaN/infinito.
     assert!(!text.contains("NaN") && !text.contains("inf"));
@@ -169,8 +176,11 @@ fn donut_visual_regression_preserves_hole() {
     let image = ring(72, 30.0, 14.0, [30, 60, 220, 255]);
     let svg = trace_pixels(&image, &VectorizeOptions::default()).expect("vetorização");
     let text = svg.as_str();
-    // Donut: um subpath com buraco (mesmo M count, mas path contém Z e cubics).
-    assert!(text.contains('C'), "curvas cúbicas esperadas no donut");
+    // Donut: curvas suaves (cúbicas ou arcos).
+    assert!(
+        text.contains('C') || text.contains('A'),
+        "curvas suaves esperadas no donut"
+    );
     assert!(text.contains("viewBox=\"0 0 72 72\""));
     assert!(!text.contains("NaN"));
 }
