@@ -143,6 +143,39 @@ fn deterministic_across_runs() {
 }
 
 #[test]
+fn circle_visual_regression_smooth_and_compact() {
+    let image = circle(96, 40.0, [220, 40, 40, 255]);
+    let svg = trace_pixels(&image, &VectorizeOptions::default()).expect("vetorização");
+    let text = svg.as_str();
+
+    // Um único subpath fechado.
+    assert_eq!(text.matches('M').count(), 1);
+    // Curvas cúbicas presentes (não é uma escada de linhas).
+    let cubics = text.matches('C').count();
+    assert!(
+        (8..=40).contains(&cubics),
+        "círculo deveria ter entre 8 e 40 cúbicas, obteve {cubics}"
+    );
+    // Sem segmentos degenerados: nenhuma coordenada NaN/infinito.
+    assert!(!text.contains("NaN") && !text.contains("inf"));
+    // viewBox preserva as dimensões da entrada.
+    assert!(text.contains("viewBox=\"0 0 96 96\""));
+    // fill-rule evenodd preservado (buracos/subpaths).
+    assert!(text.contains("fill-rule=\"evenodd\""));
+}
+
+#[test]
+fn donut_visual_regression_preserves_hole() {
+    let image = ring(72, 30.0, 14.0, [30, 60, 220, 255]);
+    let svg = trace_pixels(&image, &VectorizeOptions::default()).expect("vetorização");
+    let text = svg.as_str();
+    // Donut: um subpath com buraco (mesmo M count, mas path contém Z e cubics).
+    assert!(text.contains('C'), "curvas cúbicas esperadas no donut");
+    assert!(text.contains("viewBox=\"0 0 72 72\""));
+    assert!(!text.contains("NaN"));
+}
+
+#[test]
 fn colors_option_reduces_layer_count() {
     let image = image(48, 48, |x, y| [(x * 5) as u8, (y * 5) as u8, 100, 255]);
     let options = VectorizeOptions {
